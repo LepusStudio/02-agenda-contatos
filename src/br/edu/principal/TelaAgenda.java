@@ -11,7 +11,6 @@ import java.util.Arrays;
 
 import static br.edu.principal.Componentes.*;
 
-/** TELA DA AGENDA: lista com busca (esquerda) e formulario do contato (direita). */
 public class TelaAgenda extends Cenario {
 
     private static final long serialVersionUID = 1L;
@@ -27,7 +26,7 @@ public class TelaAgenda extends Cenario {
     private JLabel lblStatus, lblTotal;
     private javax.swing.Timer timerStatus;
 
-    private Contato editando;            // null = contato novo
+    private Contato editando;
     private int avatarSelecionado = 0;
     private boolean atualizando = false;
 
@@ -49,8 +48,6 @@ public class TelaAgenda extends Cenario {
     public void focarBusca() {
         txtBusca.requestFocusInWindow();
     }
-
-    // ------------------------------------------------------------------ MONTAGEM
 
     private void montarLista() {
         int x = VIDRO_LISTA.x + 16;
@@ -150,8 +147,6 @@ public class TelaAgenda extends Cenario {
         btnExcluir.addActionListener(e -> excluir());
     }
 
-    // ------------------------------------------------------------------ ACOES
-
     private void escolherAvatar(int idx) {
         avatarSelecionado = idx;
         for (int i = 0; i < opcoesAvatar.length; i++) opcoesAvatar[i].setSelecionado(i == idx);
@@ -191,16 +186,16 @@ public class TelaAgenda extends Cenario {
             } else {
                 agenda.editar(editando, nome, tel, email, avatarSelecionado);
             }
-        } catch (IllegalArgumentException ex) {              // regra da agenda (nome vazio, repetido, e-mail ruim)
+        } catch (IllegalArgumentException ex) {
             aviso(ex.getMessage());
-            (ex.getMessage().contains("mail") ? txtEmail : txtNome).requestFocusInWindow();
+            (ex.getMessage().contains("mail") ? txtEmail : ex.getMessage().contains("Telefone") ? txtTelefone : txtNome).requestFocusInWindow();
             return;
-        } catch (RuntimeException ex) {                      // erro ao gravar o arquivo
+        } catch (RuntimeException ex) {
             aviso(ex.getMessage());
             return;
         }
 
-        if (!agenda.buscar(txtBusca.getText()).contains(editando)) txtBusca.setText(""); // evita esconder o salvo
+        if (!agenda.buscar(txtBusca.getText()).contains(editando)) txtBusca.setText("");
         refiltrar();
         mostrarStatus(criando ? "Contato adicionado!" : "Contato atualizado!");
     }
@@ -226,7 +221,6 @@ public class TelaAgenda extends Cenario {
         mostrarStatus("Contato excluído.");
     }
 
-    /** Refaz a lista aplicando o que esta escrito na busca. */
     private void refiltrar() {
         atualizando = true;
         modelo.clear();
@@ -257,9 +251,6 @@ public class TelaAgenda extends Cenario {
         timerStatus.start();
     }
 
-    // ------------------------------------------------------------------ LINHA DA LISTA
-
-    /** Desenha cada contato: foto (personagem), nome, telefone e e-mail. */
     private static class LinhaContato extends JComponent implements ListCellRenderer<Contato> {
         private static final long serialVersionUID = 1L;
         private static final BufferedImage[] MINIATURAS = new BufferedImage[Imagens.QTD_PERSONAGENS];
