@@ -12,37 +12,28 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * AGENDA DE CONTATOS (somente a logica, sem tela).
- * Guarda os contatos na memoria e em um arquivo CSV (um por jogador).
- * Erros de validacao saem como IllegalArgumentException (a mensagem ja e amigavel).
- */
 public class Agenda {
 
     private final Path arquivo;
     private final List<Contato> contatos = new ArrayList<>();
 
-    /** Agenda padrao (contatos.csv na pasta atual). */
     public Agenda() {
         this(Paths.get("contatos.csv"));
     }
 
-    /** Agenda que grava no arquivo informado. */
     public Agenda(Path arquivo) {
         this.arquivo = arquivo;
         carregar();
     }
 
-    // ---------- Operacoes ----------
-
     public void adicionar(Contato c) {
-        validar(c.getNome(), c.getEmail(), null);
+        validar(c.getNome(), c.getTelefone(), c.getEmail(), null);
         contatos.add(c);
         salvar();
     }
 
     public void editar(Contato c, String nome, String telefone, String email, int avatar) {
-        validar(nome, email, c);
+        validar(nome, telefone, email, c);
         c.setNome(nome);
         c.setTelefone(telefone);
         c.setEmail(email);
@@ -55,14 +46,12 @@ public class Agenda {
         salvar();
     }
 
-    /** Todos os contatos, em ordem alfabetica. */
     public List<Contato> listar() {
         List<Contato> copia = new ArrayList<>(contatos);
         copia.sort(Comparator.comparing(c -> normalizar(c.getNome())));
         return copia;
     }
 
-    /** Busca por parte do nome, telefone ou e-mail (ignora maiusculas e acentos). */
     public List<Contato> buscar(String termo) {
         String q = normalizar(termo);
         List<Contato> achados = new ArrayList<>();
@@ -87,16 +76,17 @@ public class Agenda {
         return contatos.size();
     }
 
-    // ---------- Regras ----------
-
-    /** "atual" e o contato que esta sendo editado (pode manter o proprio nome). */
-    private void validar(String nome, String email, Contato atual) {
+    private void validar(String nome, String telefone, String email, Contato atual) {
         if (nome == null || nome.trim().isEmpty()) {
             throw new IllegalArgumentException("O nome não pode ser vazio.");
         }
         Contato igual = buscarPorNomeExato(nome.trim());
         if (igual != null && igual != atual) {
             throw new IllegalArgumentException("Já existe um contato com esse nome.");
+        }
+        if (telefone == null || !telefone.trim().matches("[+]?[0-9() -]+")
+                || !telefone.matches(".*[0-9].*")) {
+            throw new IllegalArgumentException("Telefone inválido! Exemplo: (85) 99999-9999");
         }
         if (email != null && !email.trim().isEmpty()
                 && !email.trim().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
@@ -108,8 +98,6 @@ public class Agenda {
         return Normalizer.normalize(s.trim().toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "");
     }
-
-    // ---------- Persistencia (arquivo CSV) ----------
 
     private void salvar() {
         List<String> linhas = new ArrayList<>();
