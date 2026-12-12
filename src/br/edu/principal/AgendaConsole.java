@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Scanner;
 import java.util.stream.Collectors;
 
-/** Versao em console da agenda (mesmo arquivo contatos.csv da agenda com interface). */
 public class AgendaConsole {
     private static final Path ARQUIVO = Paths.get("contatos.csv");
     private final List<Contato> contatos = new ArrayList<>();
@@ -47,7 +46,6 @@ public class AgendaConsole {
         } while (opcao != 0);
     }
 
-    // ---------- Operações ----------
     private void adicionar() {
         System.out.print("Nome: ");
         String nome = sc.nextLine().trim();
@@ -143,7 +141,6 @@ public class AgendaConsole {
         }
     }
 
-    // ---------- Auxiliares ----------
     private Contato buscarPorNomeExato(String nome) {
         for (Contato c : contatos) {
             if (c.getNome().equalsIgnoreCase(nome)) return c;
@@ -159,7 +156,6 @@ public class AgendaConsole {
         }
     }
 
-    // ---------- Persistência ----------
     private void salvar() {
         List<String> linhas = contatos.stream().map(Contato::toCsv).collect(Collectors.toList());
         try {
@@ -181,7 +177,4 @@ public class AgendaConsole {
         }
     }
 
-    public static void main(String[] args) {
-        new AgendaConsole().iniciar();
-    }
 }
